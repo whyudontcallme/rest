@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ольха — ресторан на открытом огне</title>
+<meta name="description" content="Демонстрационный сайт вымышленного ресторана">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Oranienbaum&display=swap" rel="stylesheet">
+<style>
+:root{
+  --pine:#1d2a22; --pine-deep:#121b15; --ash:#e5e4dc; --moss:#9ba793;
+  --alder:#d27d43; --alder-ink:#8f441a; --ink:#1b231d; --ink-soft:#4d584e;
+  --serif:"Oranienbaum",Georgia,"Times New Roman",serif;
+  --sans:"Golos Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --pad:clamp(20px,5vw,88px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{background:var(--pine-deep);color:var(--ash);font:400 17px/1.65 var(--sans);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+img{display:block;width:100%;height:100%;object-fit:cover}
+img.failed{opacity:0}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:2px solid var(--alder);outline-offset:3px}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.04}
+h2{font-size:clamp(40px,5.6vw,84px);letter-spacing:-.01em;text-wrap:balance}
+h3{font-size:clamp(24px,2.2vw,32px)}
+section{padding:clamp(80px,11vw,168px) var(--pad)}
+.ph{position:relative;overflow:hidden;background:linear-gradient(150deg,#3b4a3d,#18211b 60%,#3a261a)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 30px;border:1px solid currentColor;font-weight:500;font-size:15px;transition:background .25s,color .25s,border-color .25s}
+.btn:hover{background:var(--ash);border-color:var(--ash);color:var(--ink)}
+.btn-fill{background:var(--alder);border-color:var(--alder);color:var(--pine-deep)}
+
+/* шапка */
+header{position:fixed;inset:0 0 auto;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:18px var(--pad);transition:background .3s,padding .3s}
+header.solid{background:rgba(18,27,21,.96);padding-block:10px}
+.logo{font:400 30px/1 var(--serif)}
+nav{display:flex;gap:36px;font-size:15px}
+nav a{padding:8px 0;border-bottom:1px solid transparent}
+nav a:hover{border-color:var(--alder)}
+header .btn{min-height:44px;padding:0 20px}
+.burger{display:none;width:44px;height:44px;position:relative;z-index:2}
+.burger span{position:absolute;left:9px;right:9px;height:1px;background:var(--ash);transition:.3s}
+.burger span:first-child{top:17px}.burger span:last-child{top:26px}
+.menu-open .burger span:first-child{top:22px;transform:rotate(45deg)}
+.menu-open .burger span:last-child{top:22px;transform:rotate(-45deg)}
+
+/* первый экран */
+.hero{position:relative;min-height:100vh;min-height:100svh;padding:110px var(--pad) 32px;display:flex;flex-direction:column;justify-content:flex-end;isolation:isolate}
+.hero .ph{position:absolute;inset:0;z-index:-3}
+.hero .ph img{animation:settle 2.6s cubic-bezier(.2,.7,.2,1) both}
+.hero::after{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(to bottom,rgba(18,27,21,.72),rgba(18,27,21,.3) 35%,rgba(18,27,21,.78) 72%,var(--pine-deep))}
+#embers{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.hero-row{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;flex-wrap:wrap;animation:rise 1.2s .55s cubic-bezier(.2,.7,.2,1) both}
+.hero-row p{font:400 clamp(24px,2.7vw,40px)/1.22 var(--serif);max-width:20ch}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap}
+.hero h1{font-size:26vw;white-space:nowrap;line-height:.82;letter-spacing:-.035em;text-align:center;margin:3vh 0 28px;animation:rise 1.4s .1s cubic-bezier(.2,.7,.2,1) both}
+.hero-meta{display:flex;justify-content:space-between;gap:12px 32px;flex-wrap:wrap;border-top:1px solid rgba(229,228,220,.24);padding-top:20px;font-size:14px;color:#c9cdc1}
+@keyframes rise{from{opacity:0;transform:translateY(36px)}to{opacity:1;transform:none}}
+@keyframes settle{from{transform:scale(1.14)}to{transform:scale(1)}}
+
+/* о кухне */
+.about{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(40px,8vw,140px);align-items:center}
+.about .lead{margin-top:32px;font-size:19px;max-width:52ch;color:#d3d6cb}
+.about .lead+p{margin-top:18px;max-width:56ch;color:var(--moss)}
+.facts{margin-top:52px;list-style:none}
+.facts li{display:grid;grid-template-columns:130px 1fr;gap:20px;padding:20px 0;border-top:1px solid rgba(229,228,220,.18)}
+.facts b{font:400 26px/1.2 var(--serif);color:var(--alder)}
+.duo{position:relative;padding-bottom:18%}
+.duo .a{aspect-ratio:4/5;width:82%;margin-left:auto}
+.duo .b{position:absolute;left:0;bottom:0;width:52%;aspect-ratio:1;border:10px solid var(--pine-deep)}
+
+/* меню */
+.menu{background:var(--ash);color:var(--ink)}
+.menu-head{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;flex-wrap:wrap;margin-bottom:56px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{min-height:46px;padding:0 22px;border:1px solid rgba(27,35,29,.28);font-size:15px;transition:.2s}
+.tabs button:hover{border-color:var(--ink)}
+.tabs button[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:var(--ash)}
+.menu-body{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(32px,6vw,110px);align-items:start}
+.dish{width:100%;display:grid;grid-template-columns:1fr auto;gap:4px 24px;text-align:left;padding:26px 0;border-bottom:1px solid rgba(27,35,29,.2);transition:padding .35s}
+.dish .name{font:400 clamp(23px,2.1vw,31px)/1.2 var(--serif);transition:color .2s}
+.dish .price{font-weight:500;white-space:nowrap;align-self:center}
+.dish .desc{grid-column:1;color:var(--ink-soft);font-size:15px}
+.dish .thumb{display:none}
+.dish.on{padding-left:18px}
+.dish.on .name{color:var(--alder-ink)}
+.menu-photo{position:sticky;top:100px;aspect-ratio:4/5;max-height:calc(100vh - 130px);width:100%}
+.menu-photo img{position:absolute;inset:0;opacity:0;transform:scale(1.07);transition:opacity .6s,transform 1.2s}
+.menu-photo img.show{opacity:1;transform:none}
+.menu-photo img.failed{opacity:0}
+
+/* сет */
+.set{display:grid;grid-template-columns:.9fr 1.1fr;padding:0;background:var(--pine)}
+.set>.ph{min-height:100%}
+.set>.ph img{position:absolute;inset:0}
+.set-text{padding:clamp(72px,9vw,140px) var(--pad)}
+.set-text>p{margin-top:24px;max-width:48ch;color:#c9cdc1}
+.courses{list-style:none;counter-reset:c;margin:48px 0}
+.courses li{counter-increment:c;display:grid;grid-template-columns:56px 1fr;align-items:baseline;padding:18px 0;border-top:1px solid rgba(229,228,220,.18)}
+.courses li::before{content:counter(c);font:400 30px/1 var(--serif);color:var(--alder)}
+.courses strong{display:block;font:400 25px/1.25 var(--serif)}
+.courses span{font-size:14px;color:var(--moss)}
+.set-buy{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.set-buy b{font:500 28px/1.2 var(--sans)}
+.set-buy small{display:block;font-size:14px;color:var(--moss)}
+
+/* галерея */
+.gallery h2{margin-bottom:56px;max-width:14ch}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:clamp(80px,9vw,150px);gap:14px}
+.grid button{grid-column:span var(--c);grid-row:span var(--r);cursor:zoom-in}
+.grid button img{position:absolute;inset:0;transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+.grid button:hover img{transform:scale(1.05)}
+dialog{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;border:0;background:rgba(8,12,9,.96);color:var(--ash);padding:70px 16px}
+dialog[open]{display:flex;align-items:center;justify-content:center}
+dialog img{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain}
+dialog button{position:absolute;min-width:48px;height:48px;padding:0 16px;border:1px solid rgba(229,228,220,.4);background:rgba(18,27,21,.8)}
+#lbClose{top:14px;right:16px}#lbPrev{left:16px;bottom:14px}#lbNext{right:16px;bottom:14px}
+
+/* бронь */
+.book{background:var(--pine)}
+.book-head{display:flex;justify-content:space-between;gap:24px 60px;flex-wrap:wrap;align-items:flex-end;margin-bottom:60px}
+.book-head p{max-width:44ch;color:#c9cdc1}
+form{display:grid;grid-template-columns:1.3fr .7fr;gap:clamp(32px,5vw,80px);align-items:start}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}
+label{display:block;font-size:14px;color:var(--moss);margin-bottom:6px}
+input,select{width:100%;height:52px;padding:0 14px;background:var(--pine-deep);border:1px solid rgba(229,228,220,.24);border-radius:0;color-scheme:dark}
+input:focus,select:focus{border-color:var(--alder)}
+.plan{position:relative;aspect-ratio:16/10;border:1px solid rgba(229,228,220,.3);background:var(--pine-deep)}
+.zone{position:absolute;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--moss)}
+.zone.win{left:5%;right:5%;top:0;height:8%;border-bottom:3px double rgba(155,167,147,.6)}
+.zone.fire{left:30%;right:30%;bottom:0;height:15%;border:1px solid var(--alder);border-bottom:0;color:var(--alder);background:radial-gradient(ellipse at bottom,rgba(210,125,67,.35),transparent 75%)}
+.zone.door{right:0;bottom:6%;width:9%;height:14%;border:1px dashed rgba(155,167,147,.6);border-right:0}
+.table{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;aspect-ratio:1;width:9.5%;border:1px solid var(--moss);background:var(--pine);font-weight:500;font-size:15px;transition:background .2s,border-color .2s,opacity .2s}
+.table.round{border-radius:50%}
+.table.big{width:14%}
+.table.long{aspect-ratio:2/1;width:15%}
+.table:hover:not(:disabled){border-color:var(--alder);background:#2b3b30}
+.table[aria-pressed="true"],.table[aria-pressed="true"]:hover{background:var(--alder);border-color:var(--alder);color:var(--pine-deep)}
+.table:disabled{opacity:.34;cursor:not-allowed;border-style:dashed}
+.table.busy{background:repeating-linear-gradient(45deg,transparent 0 5px,rgba(229,228,220,.22) 5px 6px)}
+.legend{display:flex;gap:10px 24px;flex-wrap:wrap;margin-top:14px;font-size:14px;color:var(--moss)}
+.legend span::before{content:"";display:inline-block;width:13px;height:13px;margin-right:8px;vertical-align:-2px;border:1px solid var(--moss)}
+.legend .l2::before{background:var(--alder);border-color:var(--alder)}
+.legend .l3::before{background:repeating-linear-gradient(45deg,transparent 0 3px,var(--moss) 3px 4px)}
+.side{background:var(--ash);color:var(--ink);padding:clamp(24px,3vw,44px)}
+.side label{color:var(--ink-soft)}
+.side input{background:#fff;color:var(--ink);border-color:rgba(27,35,29,.25);color-scheme:light;margin-bottom:18px}
+.picked{font:400 28px/1.25 var(--serif);margin-bottom:8px}
+.picked-sub{font-size:15px;color:var(--ink-soft);margin-bottom:28px;min-height:3.3em}
+.side .btn{width:100%}
+.side .btn:hover{background:var(--ink);border-color:var(--ink);color:var(--ash)}
+.error{color:#9a2d15;font-size:14px;min-height:1.65em;margin-top:10px}
+.legend .l4::before{display:none}
+.done{display:none}
+.side.sent .fields{display:none}.side.sent .done{display:block}
+.done p{margin:14px 0 24px}
+
+footer{padding:clamp(64px,8vw,110px) var(--pad) 32px}
+.foot{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:40px}
+.foot h2{max-width:11ch}
+.foot h3{margin-bottom:12px;color:var(--alder)}
+.foot p{color:#c9cdc1}
+.demo{margin-top:72px;padding-top:22px;border-top:1px solid rgba(229,228,220,.2);font-size:13px;color:var(--moss)}
+
+@media (max-width:1000px){
+  nav,header>.btn{display:none}
+  .burger{display:block}
+  .menu-open header,.menu-open header.solid{background:transparent}
+  .menu-open nav{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:22px;position:fixed;inset:0;background:var(--pine-deep);font:400 40px/1.2 var(--serif)}
+  .about,.set,form,.menu-body{grid-template-columns:1fr}
+  .set>.ph{min-height:64vw}
+  .menu-photo{display:none}
+  .dish{grid-template-columns:84px 1fr;column-gap:16px;align-items:start}
+  .dish .thumb{display:block;grid-row:1/4;grid-column:1;width:84px;height:104px}
+  .dish .name,.dish .desc,.dish .price{grid-column:2}
+  .dish .price{justify-self:start;margin-top:6px}
+  .dish.on{padding-left:0}
+  .foot{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  body{font-size:16px}
+  .row{grid-template-columns:1fr 1fr}
+  .row>div:first-child{grid-column:1/-1}
+  .plan{aspect-ratio:4/5}
+  .table{width:15%;font-size:14px}
+  .table.big{width:21%}.table.long{width:24%}
+  .zone.fire{left:18%;right:18%;height:11%}
+  .zone.door{width:13%;height:10%;font-size:11px}
+  .grid{grid-template-columns:1fr 1fr;grid-auto-rows:46vw;gap:8px}
+  .grid button{grid-column:span 1;grid-row:span 1}
+  .grid button:first-child,.grid button:last-child{grid-column:span 2}
+  .facts li{grid-template-columns:1fr;gap:4px}
+  .hero-actions,.hero-actions .btn{width:100%}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+  #embers{display:none}
+}
+</style>
+</head>
+<body>
+
+<header id="top">
+  <a class="logo" href="#home">Ольха</a>
+  <nav id="nav" aria-label="Основное меню">
+    <a href="#kitchen">О кухне</a><a href="#menu">Меню</a><a href="#set">Сет от шефа</a><a href="#gallery">Галерея</a><a href="#book">Бронь</a>
+  </nav>
+  <a class="btn" href="#book">Забронировать стол</a>
+  <button class="burger" aria-label="Открыть меню" aria-expanded="false" aria-controls="nav"><span></span><span></span></button>
+</header>
+
+<main>
+<div class="hero" id="home">
+  <div class="ph"><img data-id="1766832255363-c9f060ade8b0" data-w="2200" alt="Накрытые столы в зале ресторана" fetchpriority="high"></div>
+  <canvas id="embers" aria-hidden="true"></canvas>
+  <div class="hero-row">
+    <p>Ужин, приготовленный на открытом огне и ольховых дровах</p>
+    <div class="hero-actions">
+      <a class="btn btn-fill" href="#book">Забронировать стол</a>
+      <a class="btn" href="#menu">Смотреть меню</a>
+    </div>
+  </div>
+  <h1><span>Ольха</span></h1>
+  <div class="hero-meta"><span>Ежедневно с 12:00 до 00:00</span><span>ул. Примерная, 1</span><a href="tel:+70000000000">+7 (000) 000-00-00</a></div>
+</div>
+
+<section class="about" id="kitchen">
+  <div>
+    <h2>Всё главное происходит у огня</h2>
+    <p class="lead">Свежий спил ольхи на воздухе становится рыжим. Её дрова дают мягкий дым, поэтому на них издавна коптят рыбу и мясо.</p>
+    <p>Открытая кухня стоит прямо в зале: гости видят, как разгорается печь, и слышат, как на решётке шипит рыба.</p>
+    <ul class="facts">
+      <li><b>Огонь</b><span>Печь, угли и решётка. Жар подбираем под каждое блюдо.</span></li>
+      <li><b>Продукты</b><span>Северная рыба, лесные грибы и ягоды, мясо и сезонные овощи.</span></li>
+      <li><b>Хлеб</b><span>Ржаной, на закваске. Печём каждое утро в дровяной печи.</span></li>
+    </ul>
+  </div>
+  <div class="duo">
+    <div class="ph a"><img data-id="1577219492769-b63a779fac28" data-w="1100" alt="Повар готовит на кухне" loading="lazy"></div>
+    <div class="ph b"><img data-id="1663530761401-15eefb544889" data-w="700" alt="Шеф поливает стейк соусом" loading="lazy"></div>
+  </div>
+</section>
+
+<section class="menu" id="menu">
+  <div class="menu-head">
+    <h2>Меню</h2>
+    <div class="tabs" role="tablist" aria-label="Разделы меню"></div>
+  </div>
+  <div class="menu-body">
+    <div id="dishes" role="tabpanel"></div>
+    <div class="menu-photo ph" id="menuPhoto"></div>
+  </div>
+</section>
+
+<section class="set" id="set">
+  <div class="ph"><img data-id="1775513153018-0c7ac7899751" data-w="1200" alt="Шеф выкладывает блюдо пинцетом" loading="lazy"></div>
+  <div class="set-text">
+    <h2>Шесть подач у огня</h2>
+    <p>Сет от шефа раскрывает кухню по порядку: от лёгкого дыма к сильному жару и обратно к сладкому.</p>
+    <ol class="courses">
+      <li><div><strong>Хлеб и копчёное масло</strong><span>Ржаная закваска, морская соль</span></div></li>
+      <li><div><strong>Гребешок с углей</strong><span>Корень сельдерея, зелёное яблоко</span></div></li>
+      <li><div><strong>Печёная свёкла</strong><span>Козий сыр, кедровый орех</span></div></li>
+      <li><div><strong>Лосось на ольховой щепе</strong><span>Щавель, топлёные сливки</span></div></li>
+      <li><div><strong>Утиная грудка</strong><span>Тыква, брусника, можжевельник</span></div></li>
+      <li><div><strong>Медовик из печи</strong><span>Сметанный крем, облепиха</span></div></li>
+    </ol>
+    <div class="set-buy">
+      <div><b>6 900 ₽</b><small>на одного гостя</small></div>
+      <a class="btn btn-fill" href="#book">Забронировать стол</a>
+    </div>
+  </div>
+</section>
+
+<section class="gallery" id="gallery">
+  <h2>Вечер в «Ольхе»</h2>
+  <div class="grid">
+    <button class="ph" style="--c:7;--r:3"><img data-id="1636405189493-181ecf851006" data-w="1200" alt="Зал с деревом в центре" loading="lazy"></button>
+    <button class="ph" style="--c:5;--r:3"><img data-id="1574966739987-65e38db0f7ce" data-w="900" alt="Бокалы на накрытом столе" loading="lazy"></button>
+    <button class="ph" style="--c:4;--r:3"><img data-id="1775497950035-38677f62bb3e" data-w="900" alt="Шеф украшает блюдо свежей зеленью" loading="lazy"></button>
+    <button class="ph" style="--c:4;--r:3"><img data-id="1552960226-639240203497" data-w="900" alt="Тёплый свет ламп в зале" loading="lazy"></button>
+    <button class="ph" style="--c:4;--r:3"><img data-id="1414235077428-338989a2e8c0" data-w="900" alt="Подача блюда на белой тарелке" loading="lazy"></button>
+    <button class="ph" style="--c:12;--r:3"><img data-id="1751011983324-fe9d30fe9efd" data-w="1800" alt="Стол с бокалами и приборами" loading="lazy"></button>
+  </div>
+</section>
+
+<section class="book" id="book">
+  <div class="book-head">
+    <h2>Выберите свой стол</h2>
+    <p>Укажите дату, время и число гостей, а затем нажмите на свободный стол на схеме зала.</p>
+  </div>
+  <form id="form" novalidate>
+    <div>
+      <div class="row">
+        <div><label for="date">Дата</label><input type="date" id="date" required></div>
+        <div><label for="time">Время</label><select id="time"><option>13:00</option><option>15:00</option><option>18:00</option><option selected>19:00</option><option>20:00</option><option>21:30</option></select></div>
+        <div><label for="guests">Гостей</label><select id="guests"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+      </div>
+      <div class="plan" id="plan" role="group" aria-label="Схема зала">
+        <div class="zone win">Окна на набережную</div>
+        <div class="zone fire">Открытый огонь</div>
+        <div class="zone door">Вход</div>
+      </div>
+      <div class="legend"><span>Свободен</span><span class="l2">Ваш выбор</span><span class="l3">Занят</span><span class="l4">Бледные столы сейчас недоступны</span></div>
+    </div>
+    <div class="side" id="side">
+      <div class="fields">
+        <p class="picked" id="picked">Стол не выбран</p>
+        <p class="picked-sub" id="pickedSub">Нажмите на стол на схеме.</p>
+        <label for="name">Ваше имя</label><input id="name" autocomplete="off">
+        <label for="phone">Телефон</label><input id="phone" type="tel" inputmode="tel" placeholder="+7 (___) ___-__-__" autocomplete="off">
+        <button class="btn btn-fill" type="submit">Забронировать стол</button>
+        <p class="error" id="error" role="alert"></p>
+      </div>
+      <div class="done" aria-live="polite">
+        <h3 id="doneTitle" tabindex="-1">Так выглядит подтверждение</h3>
+        <p id="doneText"></p>
+        <p><small>Это демонстрационный сайт: заявка никуда не отправлена и не сохранена.</small></p>
+        <button class="btn" type="button" id="again">Выбрать другой стол</button>
+      </div>
+    </div>
+  </form>
+</section>
+</main>
+
+<footer>
+  <div class="foot">
+    <h2>Ждём вас у огня</h2>
+    <div><h3>Адрес</h3><p>ул. Примерная, 1<br>вход со стороны набережной</p></div>
+    <div><h3>Связь и часы</h3><p><a href="tel:+70000000000">+7 (000) 000-00-00</a><br>Ежедневно с 12:00 до 00:00<br>Кухня принимает заказы до 23:00</p></div>
+  </div>
+  <p class="demo">Демонстрационный проект. Ресторан «Ольха», его адрес, телефон, меню и цены вымышлены. Фотографии с Unsplash приведены для примера.</p>
+</footer>
+
+<dialog id="lb" aria-label="Просмотр фотографии">
+  <img id="lbImg" alt="">
+  <button id="lbClose">Закрыть</button><button id="lbPrev">Назад</button><button id="lbNext">Дальше</button>
+</dialog>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+
+/* ФОТО: чтобы заменить, поставьте в data-id или в меню прямую ссылку https://… или путь к своему файлу */
+const src = (id, w) => /[\/.]/.test(id) ? id : `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=78`;
+function load(img, id, w){
+  img.onerror = () => img.classList.add('failed');
+  img.onload = () => img.classList.remove('failed');
+  img.src = src(id, w);
+}
+$$('img[data-id]').forEach(i => load(i, i.dataset.id, i.dataset.w));
+
+/* шапка и мобильное меню */
+const header = $('#top'), burger = $('.burger');
+const onScroll = () => header.classList.toggle('solid', scrollY > 40);
+addEventListener('scroll', onScroll, {passive:true}); onScroll();
+function setMenu(open){
+  document.body.classList.toggle('menu-open', open);
+  document.body.style.overflow = open ? 'hidden' : '';
+  burger.setAttribute('aria-expanded', open);
+  burger.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
+}
+burger.onclick = () => setMenu(!document.body.classList.contains('menu-open'));
+$$('#nav a').forEach(a => a.onclick = () => setMenu(false));
+addEventListener('keydown', e => { if(e.key === 'Escape') setMenu(false); });
+matchMedia('(min-width:1001px)').addEventListener('change', () => setMenu(false));
+
+/* название подгоняется под ширину экрана при любом шрифте */
+const h1 = $('.hero h1'), word = h1.firstElementChild;
+function fit(){
+  h1.style.fontSize = '100px';
+  h1.style.fontSize = Math.min(100 * h1.clientWidth / word.offsetWidth * .98, innerHeight * .52) + 'px';
+}
+addEventListener('resize', fit); fit(); document.fonts.ready.then(fit);
+
+/* искры */
+(() => {
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const c = $('#embers'), x = c.getContext('2d');
+  let w, h, parts = [], visible = true;
+  const make = (anywhere) => ({x:Math.random()*w, y:anywhere?Math.random()*h:h+10, r:Math.random()*1.7+.4, v:Math.random()*.7+.25, p:Math.random()*6.3, life:Math.random()*.6+.4});
+  function size(){
+    const d = Math.min(devicePixelRatio||1, 2);
+    w = c.clientWidth; h = c.clientHeight; c.width = w*d; c.height = h*d; x.setTransform(d,0,0,d,0,0);
+    parts = Array.from({length: Math.round(Math.min(w/14, 90))}, () => make(true));
+  }
+  function frame(){
+    if(visible){
+      x.clearRect(0,0,w,h);
+      parts.forEach((e,i) => {
+        e.y -= e.v; e.p += .018; e.x += Math.sin(e.p)*.35;
+        const a = Math.max(0, Math.min(1, (e.y/h - (1-e.life))*2.5));
+        if(a <= 0) parts[i] = make(false);
+        x.fillStyle = `rgba(240,146,72,${a*.85})`; x.shadowColor = '#e8742a'; x.shadowBlur = 8;
+        x.beginPath(); x.arc(e.x, e.y, e.r, 0, 7); x.fill();
+      });
+    }
+    requestAnimationFrame(frame);
+  }
+  new IntersectionObserver(([e]) => visible = e.isIntersecting).observe(c);
+  addEventListener('resize', size); size(); frame();
+})();
+
+/* меню */
+const MENU = {
+  'Закуски': [
+    ['Тартар из говядины','Копчёный желток, ржаные чипсы',890,'1414235077428-338989a2e8c0'],
+    ['Гребешок с углей','Пюре из корня сельдерея, зелёное яблоко',1250,'1603073163308-9654c3fb70b5'],
+    ['Печёная свёкла','Козий сыр, кедровый орех, мёд',720,'1623073284788-0d846f75e329'],
+    ['Хлеб из дровяной печи','Ржаная закваска, копчёное масло',390,'1499715217757-2aa48ed7e593']],
+  'С огня': [
+    ['Лосось на ольховой щепе','Соус из щавеля, топлёные сливки',1690,'1467003909585-2f8a72700288'],
+    ['Стейк на углях','Печёный лук, соус из чёрной смородины',3200,'1588168333986-5078d3ae3976'],
+    ['Утиная грудка','Тыква, брусника, можжевельник',1480,'1519233991914-26a44330ccd7'],
+    ['Томлёная говяжья щека','Перловка с белыми грибами',1350,'1559847844-5315695dadae']],
+  'Десерты': [
+    ['Шоколадный торт','Копчёная соль, тёмный шоколадный соус',690,'1611060516311-84aab2454de8'],
+    ['Сливочный торт','Шоколадный соус, облепиха',650,'1588195538326-c5b1e9f80a1b'],
+    ['Медовик из печи','Сметанный крем, гречишный мёд',590,'1673912402587-57ac40f1b4a5']],
+  'Напитки': [
+    ['Облепиховый чай','Имбирь, мёд, чайник на двоих',550,'1607278967956-0f4ce38a8af5'],
+    ['Брусничный морс','Варим сами, подаём холодным',320,'1574966739987-65e38db0f7ce'],
+    ['Дымный лимонад','Можжевельник, лимон, ольховый дым',450,'1751011983324-fe9d30fe9efd']]
+};
+const tabs = $('.tabs'), list = $('#dishes'), photo = $('#menuPhoto');
+function showDish(btn, d){
+  $$('.dish').forEach(b => { b.classList.toggle('on', b === btn); b.setAttribute('aria-pressed', b === btn); });
+  let img = photo.querySelector(`[data-key="${d[3]}"]`);
+  if(!img){ img = new Image(); img.dataset.key = d[3]; img.alt = d[0]; load(img, d[3], 1000); photo.append(img); img.offsetWidth; }
+  [...photo.children].forEach(i => i.classList.toggle('show', i === img));
+}
+function showCategory(name){
+  [...tabs.children].forEach(t => { const on = t.textContent === name; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; });
+  list.replaceChildren(...MENU[name].map(d => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'dish';
+    b.innerHTML = `<span class="thumb ph"><img alt="" loading="lazy"></span><span class="name">${d[0]}</span><span class="price">${d[2].toLocaleString('ru-RU')} ₽</span><span class="desc">${d[1]}</span>`;
+    load(b.querySelector('img'), d[3], 260);
+    b.onmouseenter = b.onfocus = b.onclick = () => showDish(b, d);
+    return b;
+  }));
+  showDish(list.firstChild, MENU[name][0]);
+}
+Object.keys(MENU).forEach(name => {
+  const t = document.createElement('button'); t.type = 'button'; t.setAttribute('role','tab'); t.textContent = name;
+  t.onclick = () => showCategory(name); tabs.append(t);
+});
+tabs.onkeydown = e => {
+  const step = {ArrowRight:1, ArrowLeft:-1}[e.key]; if(!step) return;
+  const all = [...tabs.children], n = all[(all.indexOf(document.activeElement)+step+all.length)%all.length];
+  n.focus(); n.click();
+};
+showCategory('Закуски');
+
+/* галерея */
+const shots = $$('.grid button'), lb = $('#lb'), lbImg = $('#lbImg');
+let at = 0;
+function view(i){
+  at = (i+shots.length)%shots.length;
+  const im = shots[at].querySelector('img');
+  lbImg.alt = im.alt; lbImg.classList.remove('failed'); load(lbImg, im.dataset.id, 1800);
+}
+shots.forEach((b,i) => { b.type = 'button'; b.setAttribute('aria-label', 'Открыть фото: ' + b.querySelector('img').alt); b.onclick = () => { view(i); lb.showModal(); }; });
+$('#lbClose').onclick = () => lb.close();
+$('#lbPrev').onclick = () => view(at-1);
+$('#lbNext').onclick = () => view(at+1);
+lb.onclick = e => { if(e.target === lb) lb.close(); };
+lb.onkeydown = e => { if(e.key === 'ArrowLeft') view(at-1); if(e.key === 'ArrowRight') view(at+1); };
+
+/* бронь: [номер, мест, x, y, x на телефоне, y на телефоне, форма, где] */
+const TABLES = [
+  [1,2,13,22,18,19,'round','у окна'],[2,2,31,22,50,19,'round','у окна'],[3,2,49,22,82,19,'round','у окна'],
+  [4,4,68,23,24,37,'','у окна'],[5,4,86,23,74,37,'','у окна'],
+  [6,4,14,50,18,55,'','в центре зала'],[7,6,38,52,52,55,'round big','в центре зала'],[8,6,63,52,50,72,'long','в центре зала'],
+  [9,4,86,50,83,57,'','в центре зала'],[10,2,15,78,15,75,'round','рядом с огнём']
+];
+const plan = $('#plan'), dateEl = $('#date'), timeEl = $('#time'), guestsEl = $('#guests'), side = $('#side'), err = $('#error');
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate()+1);
+dateEl.min = iso(new Date()); dateEl.value = iso(tomorrow);
+let chosen = null;
+const small = matchMedia('(max-width:640px)');
+const tableEls = TABLES.map(t => {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'table ' + t[6]; b.textContent = t[0];
+  b.onclick = () => { chosen = chosen === t[0] ? null : t[0]; err.textContent = ''; side.classList.remove('sent'); refresh(); };
+  plan.append(b); return b;
+});
+function place(){ TABLES.forEach((t,i) => { tableEls[i].style.left = t[small.matches?4:2]+'%'; tableEls[i].style.top = t[small.matches?5:3]+'%'; }); }
+small.addEventListener('change', place); place();
+/* занятость здесь имитируется; на настоящем сайте приходит из системы бронирования */
+function isBusy(n){
+  const s = dateEl.value + timeEl.value + '#' + n; let h = 7;
+  for(const ch of s) h = (h*31 + ch.charCodeAt(0)) % 10007;
+  return h % 10 < 3;
+}
+const niceDate = () => dateEl.value ? new Date(dateEl.value+'T12:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long'}) : '';
+function refresh(){
+  const g = +guestsEl.value;
+  TABLES.forEach((t,i) => {
+    const b = tableEls[i], busy = isBusy(t[0]), fits = t[1] >= g && t[1] <= g+3;
+    if(chosen === t[0] && (busy || !fits)) chosen = null;
+    b.disabled = busy || !fits; b.classList.toggle('busy', busy);
+    b.setAttribute('aria-pressed', chosen === t[0]);
+    b.setAttribute('aria-label', `Стол ${t[0]}, мест: ${t[1]}, ${t[7]}${busy?', занят':!fits?', не подходит по числу мест':''}`);
+  });
+  const t = TABLES.find(t => t[0] === chosen);
+  $('#picked').textContent = t ? `Стол ${t[0]}, ${t[7]}` : 'Стол не выбран';
+  $('#pickedSub').textContent = t ? `${niceDate()} в ${timeEl.value}. Гостей: ${g}, мест за столом: ${t[1]}.` : tableEls.every(b => b.disabled) ? 'На это время подходящих столов нет. Выберите другое время или дату.' : 'Нажмите на стол на схеме.';
+}
+[dateEl,timeEl,guestsEl].forEach(e => e.onchange = () => { side.classList.remove('sent'); err.textContent = ''; refresh(); });
+$('#phone').addEventListener('input', e => {
+  if(e.inputType && e.inputType.startsWith('delete')) return;
+  let d = e.target.value.replace(/\D/g,'');
+  if(!d) { e.target.value = ''; return; }
+  if(d[0] === '8' || d[0] === '7') d = d.slice(1);
+  d = d.slice(0,10);
+  let out = '+7';
+  if(d.length) out += ' (' + d.slice(0,3);
+  if(d.length > 3) out += ') ' + d.slice(3,6);
+  if(d.length > 6) out += '-' + d.slice(6,8);
+  if(d.length > 8) out += '-' + d.slice(8);
+  e.target.value = out;
+});
+$('#form').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('#name').value.trim(), digits = $('#phone').value.replace(/\D/g,'');
+  const msg = !dateEl.value || dateEl.value < dateEl.min ? 'Выберите сегодняшнюю или будущую дату.'
+    : !chosen ? 'Выберите свободный стол на схеме.'
+    : !name ? 'Введите имя.'
+    : digits.length !== 11 ? 'Введите телефон полностью: 11 цифр.' : '';
+  err.textContent = msg; if(msg) return;
+  $('#doneText').textContent = `${name}, ваш стол ${chosen} на ${niceDate()} в ${timeEl.value}. Гостей: ${guestsEl.value}.`;
+  side.classList.add('sent'); $('#doneTitle').focus();
+});
+$('#again').onclick = () => { chosen = null; $('#form').reset(); dateEl.value = iso(tomorrow); side.classList.remove('sent'); refresh(); };
+refresh();
+</script>
+</body>
+</html>
